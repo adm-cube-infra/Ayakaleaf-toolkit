@@ -4,7 +4,7 @@ services:
     sharelatex:
         restart: always
         image: "${IMAGE}"
-        container_name: sharelatex
+        container_name: "${PROJECT_NAME:?}-web"
         volumes:
             - "${OVERLEAF_DATA_PATH}:${OVERLEAF_IN_CONTAINER_DATA_PATH}:z"
         ports:

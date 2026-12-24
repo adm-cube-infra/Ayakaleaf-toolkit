@@ -1,6 +1,10 @@
 # Ayakaleaf Toolkit · Cube 版本
 
-本仓库维护 Cube 使用的 Overleaf Toolkit。部署前先在 [Ayakaleaf](https://github.com/adm-cube-infra/Ayakaleaf) 选择应用版本。独立站点使用 `server-pro` 构建的镜像，接入 Cube ID 的站点使用 `cube-server-pro` 构建的镜像。
+本仓库用于单独维护 Ayakaleaf 站点。首次安装默认选用组织的 `cube-ayakaleaf` 和 `cube-git-bridge` 双架构镜像，按 [镜像清单](lib/images.lock) 中的摘要拉取。新安装的容器按项目名区分，默认是 `cube-ayakaleaf-web`、`cube-ayakaleaf-git-bridge`、`cube-ayakaleaf-mongo`、`cube-ayakaleaf-redis` 和可选的 `cube-ayakaleaf-nginx`。
+
+[部署与升级](Deploy.md) · [应用源码](https://github.com/adm-cube-infra/Ayakaleaf/tree/cube-server-pro) · [统一部署 Toolkit](https://github.com/adm-cube-infra/Toolkit)
+
+若使用门户签发的 config.yaml，直接使用统一部署 Toolkit。两个工具的配置和实例状态分别管理，同一实例只用一个工具。独立站点可自行指定 `server-pro` 的本地镜像。当前默认打开沙箱编译选项，首次启动前需选定上游 TeX Live 镜像。
 
 1. 首次部署运行 `bin/init` 生成配置，检查 `config/overleaf.rc`、`config/version` 和 `config/variables.env`。
 2. 在 `config/variables.env` 设置应用参数。启用沙箱编译时，按 [TeX Live 镜像说明](https://github.com/adm-cube-infra/Ayakaleaf-texlive-full) 配置可选版本和默认版本。

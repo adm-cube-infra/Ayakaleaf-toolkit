@@ -5,7 +5,7 @@ services:
         restart: always
         image: "${MONGO_DOCKER_IMAGE}"
         command: "${MONGO_ARGS}"
-        container_name: mongo
+        container_name: "${PROJECT_NAME:?}-mongo"
         volumes:
             - "${MONGO_DATA_PATH}:/data/db:z"
         expose:

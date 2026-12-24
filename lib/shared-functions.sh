@@ -75,36 +75,42 @@ function read_mongo_version() {
   fi
 }
 
+# Keep upstream compatibility checks on config/version and resolve the
+# corresponding Cube release by immutable multi-architecture index.
+function cube_image() {
+  local version=$1 repo=$2 ref
+  if [[ "$version" != "$(head -n 1 "$TOOLKIT_ROOT/lib/config-seed/version")" ]]; then
+    echo "No Cube image lock for Overleaf $version. Check out a matching Toolkit or set custom images." >&2
+    return 1
+  fi
+  ref=$(awk -v prefix="ghcr.io/adm-cube-infra/$repo:" 'index($1,prefix)==1 {print $1}' "$TOOLKIT_ROOT/lib/images.lock")
+  if [[ ! "$ref" =~ ^[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]]; then
+    echo "Missing or invalid image lock for $repo" >&2
+    return 1
+  fi
+  printf '%s\n' "$ref"
+}
+
 function set_server_pro_image_name() {
   local version=$1
-  local image_name
   if [[ -n ${OVERLEAF_IMAGE_NAME:-} ]]; then
-    image_name="$OVERLEAF_IMAGE_NAME"
+    IMAGE="$OVERLEAF_IMAGE_NAME:$version"
   elif [[ $SERVER_PRO == "true" ]]; then
-    image_name="ghcr.io/ayaka-notes/overleaf-pro"
+    IMAGE=$(cube_image "$version" cube-ayakaleaf) || exit 1
   else
-    image_name="sharelatex/sharelatex"
+    IMAGE="sharelatex/sharelatex:$version"
   fi
-  export IMAGE="$image_name:$version"
+  export IMAGE
 }
 
 function set_git_bridge_image_name() {
   local version=$1
-  local image_name
-  if [[ -n ${GIT_BRIDGE_IMAGE:-} ]]; then
-    image_name="$GIT_BRIDGE_IMAGE"
-  else
-    image_name="ghcr.io/ayaka-notes/overleaf-pro/git-bridge"
+  if [[ -z ${GIT_BRIDGE_IMAGE:-} || $GIT_BRIDGE_IMAGE == ghcr.io/adm-cube-infra/cube-git-bridge:*@sha256:* ]]; then
+    GIT_BRIDGE_IMAGE=$(cube_image "$version" cube-git-bridge) || exit 1
+  elif [[ "$GIT_BRIDGE_IMAGE" != *":$version" ]]; then
+    GIT_BRIDGE_IMAGE="$GIT_BRIDGE_IMAGE:$version"
   fi
-
-  # since we're reusing the GIT_BRIDGE_IMAGE environment variable, we check here if the version
-  # has already been added to it, for scenarios where this function is called more than once
-  if [[ "$image_name" == *"$version" ]]; then
-    export GIT_BRIDGE_IMAGE="$image_name"
-  else
-    export GIT_BRIDGE_IMAGE="$image_name:$version"
-  fi
-
+  export GIT_BRIDGE_IMAGE
 }
 
 function check_retracted_version() {
@@ -318,8 +324,9 @@ test_socket_ping_container() {
   SOCKET_PING_CONTAINER_OK=false
   SOCKET_PING_CONTAINER_OUTPUT="sharelatex not running"
 
-  if $docker_cmd ps --format '{{.Names}}' 2>/dev/null | grep -qx sharelatex; then
-    SOCKET_PING_CONTAINER_OUTPUT=$($docker_cmd exec sharelatex sh -c 'curl -s --max-time 3 --unix-socket /var/run/docker.sock http://localhost/_ping 2>&1') || true
+  local container="${PROJECT_NAME:-overleaf}-web"
+  if $docker_cmd ps --format '{{.Names}}' 2>/dev/null | grep -Fxq -- "$container"; then
+    SOCKET_PING_CONTAINER_OUTPUT=$($docker_cmd exec "$container" sh -c 'curl -s --max-time 3 --unix-socket /var/run/docker.sock http://localhost/_ping 2>&1') || true
     if [[ "$SOCKET_PING_CONTAINER_OUTPUT" == "OK" ]]; then
       SOCKET_PING_CONTAINER_OK=true
     fi

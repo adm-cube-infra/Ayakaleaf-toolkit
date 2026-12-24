@@ -244,6 +244,7 @@ function print_debug_info() {
 }
 
 function docker_compose() {
+  export PROJECT_NAME
   local flags=(-p "$PROJECT_NAME" "${DOCKER_COMPOSE_FLAGS[@]}" "$@")
   if docker compose version >/dev/null 2>&1; then
     # Docker compose v2 is available

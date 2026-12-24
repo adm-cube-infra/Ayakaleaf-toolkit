@@ -4,7 +4,9 @@
 
 ## 1. 准备镜像与配置
 
-独立站点按 [server-pro 构建说明](https://github.com/adm-cube-infra/Ayakaleaf/blob/server-pro/Deploy.md) 生成 `local/leaf-standalone:6.3.4`。接入 IAM 的站点按 [cube-server-pro](https://github.com/adm-cube-infra/Ayakaleaf/blob/cube-server-pro/Deploy.md) 构建 `local/leaf-cube:6.3.4`、安装实例接收端、生成 variables.env 和状态接口，跳过该文档的 Compose 启动部分。两者使用同版本的 `local/leaf-bridge:6.3.4`。
+新站点默认使用 [lib/images.lock](lib/images.lock) 中的 `ghcr.io/adm-cube-infra/cube-ayakaleaf` 和 `ghcr.io/adm-cube-infra/cube-git-bridge`，两个镜像按同一源码提交配套发布，支持 AMD64 与 ARM64。配置版本 `6.3.4` 描述 Overleaf 的兼容版本，镜像发布标签为 `v0.1.0-rc.1`，请勿把该标签写入 config/version。
+
+若使用门户生成的 config.yaml，改用[统一部署工具](https://github.com/adm-cube-infra/Toolkit/blob/main/Web.md)。本页介绍单独维护的站点。手工接入 IAM 时按 [Cube 版说明](https://github.com/adm-cube-infra/Ayakaleaf/blob/cube-server-pro/Deploy.md) 安装实例接收端、生成 variables.env 和配置状态接口，跳过应用镜像构建和 Compose 启动部分。
 
 ```bash
 git clone https://github.com/adm-cube-infra/Ayakaleaf-toolkit.git
@@ -14,20 +16,23 @@ cat config/version
 editor config/overleaf.rc
 ```
 
-编辑已有键，每个键只保留一份。示例选用独立版。集成版改为 `OVERLEAF_IMAGE_NAME=local/leaf-cube`。`config/version` 写 `6.3.4`，镜像名里不再加版本。
+编辑已有键，每个键只保留一份。默认不设置 OVERLEAF_IMAGE_NAME 与 GIT_BRIDGE_IMAGE。同一台机器上的其他实例须使用不同的 PROJECT_NAME、端口和数据目录。容器名为项目名加组件后缀，内部服务仍叫 sharelatex、git-bridge、mongo、redis 和 nginx。
 
 ```ini
 SERVER_PRO=true
-OVERLEAF_IMAGE_NAME=local/leaf-standalone
+PROJECT_NAME=cube-ayakaleaf
 OVERLEAF_LISTEN_IP=127.0.0.1
 OVERLEAF_PORT=8081
-SIBLING_CONTAINERS_ENABLED=false
+SIBLING_CONTAINERS_ENABLED=true
 GIT_BRIDGE_ENABLED=true
-GIT_BRIDGE_IMAGE=local/leaf-bridge
 MONGO_ENABLED=true
 REDIS_ENABLED=true
 NGINX_ENABLED=false
 ```
+
+启用沙箱时在 config/variables.env 指定 TEX_LIVE_DOCKER_IMAGE 和 ALL_TEX_LIVE_DOCKER_IMAGES，可参考文件里的上游镜像示例。仅在所有使用者均可信且接受编译进程可访问应用环境时，才设 SIBLING_CONTAINERS_ENABLED=false。
+
+需要自行构建独立版时，按 [server-pro 说明](https://github.com/adm-cube-infra/Ayakaleaf/blob/server-pro/Deploy.md) 构建配套镜像，再配置 `OVERLEAF_IMAGE_NAME=local/leaf-standalone` 和 `GIT_BRIDGE_IMAGE=local/leaf-bridge`。两个名称均不写标签，工具会追加 config/version。
 
 在 `config/variables.env` 保留 bin/init 已生成的密钥，设置 `OVERLEAF_SITE_URL=https://你的域名`、`OVERLEAF_BEHIND_PROXY=true`、`OVERLEAF_SECURE_COOKIE=true`、`OVERLEAF_CONFIG_SERVER_PRO=true` 和 `GIT_BRIDGE_USER_PASSWORD_ENABLED=false`。在独立站点按需设置 `OVERLEAF_REQUIRE_REGISTRATION_NAME=true`。
 
@@ -36,14 +41,11 @@ NGINX_ENABLED=false
 ```yaml
 services:
   sharelatex:
-    pull_policy: never
     extra_hosts: ["id-demo.internal.example.org:192.0.2.10"]
     volumes:
       - /etc/ssl/certs/ca-certificates.crt:/cube.crt:ro
     environment:
       NODE_EXTRA_CA_CERTS: /cube.crt
-  git-bridge:
-    pull_policy: never
 ```
 
 ## 2. 启动、代理和验证
@@ -79,6 +81,17 @@ server {
 }
 ```
 
-集成版沿用前面创建的站点代理。在 Toolkit 目录用 `docker inspect sharelatex --format '{{json .NetworkSettings.Networks}}'` 找出容器网络，按集成指南末尾的 subnet 和两条 sed 命令启用状态接口，将 ov_default 换成实际网络名。确认 `/etc/nginx/ov-status.inc` 只被内网 IP 站点引用。测试 OIDC、项目保存、WebSocket 与 Git 访问。独立站点通过 `/launchpad` 初始化管理员。
+集成版沿用前面创建的站点代理。在 Toolkit 目录用 `docker inspect "$(bin/docker-compose ps -q sharelatex)" --format '{{json .NetworkSettings.Networks}}'` 找出容器网络，按集成指南末尾的 subnet 和两条 sed 命令启用状态接口，将 ov_default 换成实际网络名。确认 `/etc/nginx/ov-status.inc` 只被内网 IP 站点引用。测试 OIDC、项目保存、WebSocket 与 Git 访问。独立站点通过 `/launchpad` 初始化管理员。
 
 停站执行 `bin/stop`，原配置恢复运行执行 `bin/start`，修改配置后执行 `bin/up -d`。用 `bin/logs` 检查失败容器。需要隔离编译时按 [TeX Live 指南](https://github.com/adm-cube-infra/Ayakaleaf-texlive-full/blob/main/Deploy.md) 配置。
+
+## 3. 已有站点升级
+
+先在旧版本目录保存配置、数据和镜像引用，用旧版 `bin/docker-compose down` 移除原容器及网络，保留数据。保留原 PROJECT_NAME 和目录。拉取新代码后检查配置，旧版已指定的自定义镜像仍优先。若要采用组织镜像，删除两个镜像覆盖项、确认 SERVER_PRO=true 和 Git Bridge 开关，检查版本与清单。备份脚本和监控任务用 `bin/docker-compose ps -q sharelatex` 等按服务查找容器。镜像清单可能在兼容版本不变时更新，先核对摘要，再执行 `bin/up -d`。
+
+```bash
+bin/docker-compose config --images
+bin/docker-compose config --quiet
+bin/up -d
+bin/docker-compose ps
+```

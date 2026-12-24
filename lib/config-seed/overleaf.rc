@@ -1,12 +1,12 @@
 #### Overleaf RC ####
 
-PROJECT_NAME=overleaf
+PROJECT_NAME=cube-ayakaleaf
 
 # Sharelatex container
 # Uncomment the OVERLEAF_IMAGE_NAME variable to use a user-defined image.
 # OVERLEAF_IMAGE_NAME=sharelatex/sharelatex
 OVERLEAF_DATA_PATH=data/overleaf
-SERVER_PRO=false
+SERVER_PRO=true
 OVERLEAF_LISTEN_IP=127.0.0.1
 OVERLEAF_PORT=80
 
@@ -27,7 +27,7 @@ REDIS_IMAGE=redis:7.4
 REDIS_AOF_PERSISTENCE=true
 
 # Git-bridge configuration (Server Pro only)
-GIT_BRIDGE_ENABLED=false
+GIT_BRIDGE_ENABLED=true
 GIT_BRIDGE_DATA_PATH=data/git-bridge
 
 # TLS proxy configuration (optional)

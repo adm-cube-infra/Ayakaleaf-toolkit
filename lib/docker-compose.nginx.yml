@@ -23,4 +23,4 @@ services:
       - "${TLS_CERTIFICATE_PATH}:/certs/nginx_certificate.pem:ro,z"
       - "${NGINX_CONFIG_PATH}:/etc/nginx/templates/nginx.conf.template:ro,z"
     restart: always
-    container_name: nginx
+    container_name: "${PROJECT_NAME:?}-nginx"
