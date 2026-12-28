@@ -2,9 +2,7 @@
 
 本仓库用于单独维护 Ayakaleaf 站点。首次安装默认选用组织的 `cube-ayakaleaf` 和 `cube-git-bridge` 双架构镜像，按 [镜像清单](lib/images.lock) 中的摘要拉取。新安装的容器按项目名区分，默认是 `cube-ayakaleaf-web`、`cube-ayakaleaf-git-bridge`、`cube-ayakaleaf-mongo`、`cube-ayakaleaf-redis` 和可选的 `cube-ayakaleaf-nginx`。
 
-[部署与升级](Deploy.md) · [应用源码](https://github.com/adm-cube-infra/Ayakaleaf/tree/cube-server-pro) · [统一部署 Toolkit](https://github.com/adm-cube-infra/Toolkit)
-
-本文介绍独立站点。门户接入实例由外层工具管理，详见[Cube Toolkit 的 Overleaf 手册](https://github.com/adm-cube-infra/Toolkit/blob/main/docs/overleaf.md)。
+[部署与升级](Deploy.md) · [应用源码](https://github.com/adm-cube-infra/Ayakaleaf/tree/cube-server-pro)
 
 以下步骤用于独立安装。独立站点可自行指定 `server-pro` 的本地镜像。当前默认打开沙箱编译选项，首次启动前需选定上游 TeX Live 镜像。
 
