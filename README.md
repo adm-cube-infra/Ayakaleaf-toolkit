@@ -4,7 +4,7 @@
 
 [部署与升级](Deploy.md) · [应用源码](https://github.com/adm-cube-infra/Ayakaleaf/tree/cube-server-pro) · [统一部署 Toolkit](https://github.com/adm-cube-infra/Toolkit)
 
-门户签发的 `config.yaml` 交给外层 [Cube Toolkit](https://github.com/adm-cube-infra/Toolkit/blob/main/Web.md)。外层按发行清单安装本站所需的内层工具，站点目录是 `data/ayakaleaf-toolkit/`。在外层执行 `bin/up`、启停、备份和恢复。请勿在内层重复初始化或单独升级。
+本文介绍独立站点。门户接入实例由外层工具管理，详见[Cube Toolkit 的 Overleaf 手册](https://github.com/adm-cube-infra/Toolkit/blob/main/docs/overleaf.md)。
 
 以下步骤用于独立安装。独立站点可自行指定 `server-pro` 的本地镜像。当前默认打开沙箱编译选项，首次启动前需选定上游 TeX Live 镜像。
 
@@ -23,7 +23,6 @@ instance of [Overleaf](https://overleaf.com). This toolkit will help you to set 
 
 The [Developer wiki](https://github.com/overleaf/overleaf/wiki) contains further documentation on releases, features and other configuration elements.
 
-
 ## Getting Started
 
 Clone this repository locally:
@@ -34,16 +33,13 @@ git clone https://github.com/overleaf/toolkit.git ./overleaf-toolkit
 
 Then follow the [Quick Start Guide](./doc/quick-start-guide.md).
 
-
 ## Documentation
 
 See [Documentation Index](./doc/README.md)
 
-
 ## Contributing
 
 See the [CONTRIBUTING](https://github.com/overleaf/overleaf/blob/main/CONTRIBUTING.md) file.
-
 
 ## Getting Help
 
@@ -52,4 +48,3 @@ Users of the free Community Edition should [open an issue on github](https://git
 Users of Server Pro should contact `support@overleaf.com` for assistance.
 
 In both cases, it is a good idea to include the output of the `bin/doctor` script in your message.
-

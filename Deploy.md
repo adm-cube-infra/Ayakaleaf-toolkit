@@ -6,7 +6,7 @@
 
 新站点默认使用 [lib/images.lock](lib/images.lock) 中的 `ghcr.io/adm-cube-infra/cube-ayakaleaf` 和 `ghcr.io/adm-cube-infra/cube-git-bridge`，两个镜像按同一源码提交配套发布，支持 AMD64 与 ARM64。配置版本 `6.3.4` 描述 Overleaf 的兼容版本，镜像发布标签以 `lib/images.lock` 为准，请勿把该标签写入 config/version。
 
-门户签发的 `config.yaml` 交给外层 [Cube Toolkit](https://github.com/adm-cube-infra/Toolkit/blob/main/Web.md)。外层按发行清单安装本站所需的内层工具，站点目录是 `data/ayakaleaf-toolkit/`。在外层执行 `bin/up`、启停、备份和恢复。请勿在内层重复初始化或单独升级。
+本文介绍独立站点。门户接入实例由外层工具管理，详见[Cube Toolkit 的 Overleaf 手册](https://github.com/adm-cube-infra/Toolkit/blob/main/docs/overleaf.md)。
 
 本页介绍单独维护的站点。手工接入 IAM 时按 [Cube 版说明](https://github.com/adm-cube-infra/Ayakaleaf/blob/cube-server-pro/Deploy.md) 安装实例接收端、生成 variables.env 和配置状态接口，跳过应用镜像构建和 Compose 启动部分。
 
