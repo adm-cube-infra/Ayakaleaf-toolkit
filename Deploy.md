@@ -16,6 +16,10 @@ cat config/version
 editor config/overleaf.rc
 ```
 
+[A&DM Cube 站点样本](examples/adm-cube/) 包含已清空凭据的配置、Logo 原图和宿主机 Nginx 映射示例。
+
+可对照 [variables.env 样本](lib/config-seed/variables.env) 配置中文界面、模板、SMTP、TeX Live、Pandoc、GitHub、Zotero 和 AI 配额。[overleaf.rc 样本](lib/config-seed/overleaf.rc) 保留离线拉取开关。已有站点请按需合并，保留原有邀请密钥、令牌加密口令和站点专用设置。
+
 编辑已有键，每个键只保留一份。默认不设置 OVERLEAF_IMAGE_NAME 与 GIT_BRIDGE_IMAGE。同一台机器上的其他实例须使用不同的 PROJECT_NAME、端口和数据目录。容器名为项目名加组件后缀，内部服务仍叫 sharelatex、git-bridge、mongo、redis 和 nginx。
 
 ```ini
