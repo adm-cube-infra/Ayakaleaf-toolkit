@@ -4,7 +4,9 @@
 
 [部署与升级](Deploy.md) · [应用源码](https://github.com/adm-cube-infra/Ayakaleaf/tree/cube-server-pro) · [统一部署 Toolkit](https://github.com/adm-cube-infra/Toolkit)
 
-若使用门户签发的 config.yaml，直接使用统一部署 Toolkit。两个工具的配置和实例状态分别管理，同一实例只用一个工具。独立站点可自行指定 `server-pro` 的本地镜像。当前默认打开沙箱编译选项，首次启动前需选定上游 TeX Live 镜像。
+门户签发的 `config.yaml` 交给外层 [Cube Toolkit](https://github.com/adm-cube-infra/Toolkit/blob/main/Web.md)。外层按发行清单安装本站所需的内层工具，站点目录是 `data/ayakaleaf-toolkit/`。在外层执行 `bin/up`、启停、备份和恢复。请勿在内层重复初始化或单独升级。
+
+以下步骤用于独立安装。独立站点可自行指定 `server-pro` 的本地镜像。当前默认打开沙箱编译选项，首次启动前需选定上游 TeX Live 镜像。
 
 1. 首次部署运行 `bin/init` 生成配置，检查 `config/overleaf.rc`、`config/version` 和 `config/variables.env`。
 2. 在 `config/variables.env` 设置应用参数。启用沙箱编译时，按 [TeX Live 镜像说明](https://github.com/adm-cube-infra/Ayakaleaf-texlive-full) 配置可选版本和默认版本。
